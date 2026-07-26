@@ -1,0 +1,234 @@
+/*
+ * SignInForm styles
+ *
+ * Uses global class names (prefixed signin-) rather than CSS Modules so the
+ * styles can be imported once in globals.css and shared across the component
+ * tree without prop-drilling classNames.
+ *
+ * Responsive contract:
+ *   - Single-column, full-width fields.
+ *   - No horizontal overflow at 375 px viewport width.
+ *   - All inputs: width 100%, box-sizing border-box, font-size ≥ 16 px
+ *     (prevents iOS auto-zoom on focus).
+ *   - Submit button: min-height 44 px, width 100% (WCAG 2.1 SC 2.5.5).
+ */
+
+/* ── Page wrapper ─────────────────────────────────────────────────── */
+.signin-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background: var(--color-bg, #0a1418);
+}
+
+/* ── Card ─────────────────────────────────────────────────────────── */
+.signin-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-surface, #0f1d22);
+  border: 1px solid var(--color-line, #22383f);
+  border-radius: 1rem;
+  padding: 2rem 1.75rem;
+  box-sizing: border-box;
+}
+
+/* ── Form ─────────────────────────────────────────────────────────── */
+.signin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.signin-heading {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-fg, #e7f1f3);
+  margin: 0 0 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+/* ── Field wrapper ────────────────────────────────────────────────── */
+.signin-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+}
+
+/* ── Label ────────────────────────────────────────────────────────── */
+.signin-label {
+  font-size: 0.8125rem; /* 13 px */
+  font-weight: 600;
+  color: var(--color-muted, #a6bfc7);
+  margin-bottom: 0.375rem;
+  letter-spacing: 0.01em;
+}
+
+/* ── Input ────────────────────────────────────────────────────────── */
+.signin-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.625rem 0.875rem;
+  font-size: 1rem; /* 16 px — prevents iOS auto-zoom */
+  color: var(--color-fg, #e7f1f3);
+  background: var(--color-surface2, #15272d);
+  border: 1px solid var(--color-line, #22383f);
+  border-radius: 0.5rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.signin-input:focus {
+  border-color: var(--color-brand, #2dd4bf);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand, #2dd4bf) 28%, transparent);
+}
+
+.signin-input--error {
+  border-color: var(--color-fail, #f87171);
+}
+
+.signin-input--error:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-fail, #f87171) 28%, transparent);
+}
+
+/* Password field: make room for the show/hide toggle */
+.signin-input--password {
+  padding-right: 2.75rem;
+}
+
+/* ── Password wrapper (input + toggle button) ─────────────────────── */
+.signin-password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.signin-toggle-visibility {
+  position: absolute;
+  right: 0.625rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Touch target ≥ 44 × 44 px */
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--color-faint, #6d8892);
+  border-radius: 0.375rem;
+  transition: color 0.15s;
+}
+
+.signin-toggle-visibility:hover {
+  color: var(--color-muted, #a6bfc7);
+}
+
+.signin-toggle-visibility:focus-visible {
+  outline: 2px solid var(--color-brand, #2dd4bf);
+  outline-offset: 2px;
+}
+
+/* ── Inline field error ───────────────────────────────────────────── */
+.signin-field-error {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem; /* 13 px */
+  color: var(--color-fail, #f87171);
+  min-height: 1.25rem; /* reserve space so layout doesn't jump */
+}
+
+/* Visually hidden but still in the accessibility tree */
+.signin-field-error--hidden {
+  /* clip-path hides the element visually without removing it from the a11y tree */
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* ── API error banner ─────────────────────────────────────────────── */
+.signin-api-error {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: color-mix(in srgb, var(--color-fail, #f87171) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-fail, #f87171) 35%, transparent);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-fail, #f87171);
+  line-height: 1.5;
+}
+
+.signin-api-error--hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* ── Submit button ────────────────────────────────────────────────── */
+.signin-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  /* WCAG 2.1 SC 2.5.5 — touch target ≥ 44 × 44 CSS px */
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.625rem 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.9375rem; /* 15 px */
+  font-weight: 600;
+  color: #04211d;
+  background: var(--color-brand, #2dd4bf);
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+  box-sizing: border-box;
+}
+
+.signin-submit-btn:hover:not(:disabled) {
+  background: var(--color-brandstrong, #14b8a6);
+}
+
+.signin-submit-btn:focus-visible {
+  outline: 2px solid var(--color-brand, #2dd4bf);
+  outline-offset: 3px;
+}
+
+.signin-submit-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ── Spinner (inside button) ──────────────────────────────────────── */
+.signin-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: signin-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes signin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
