@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Aztech Demo</title>
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.12);
+      padding: 2rem;
+      width: 100%;
+      max-width: 400px;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+
+    /* ── Form fields ── */
+    .field { margin-bottom: 1.25rem; }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: .375rem;
+    }
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: .625rem .75rem;
+      border: 2px solid #767676;
+      border-radius: 4px;
+      font-size: 1rem;
+      line-height: 1.5;
+      transition: border-color .15s;
+    }
+    input:focus {
+      outline: 3px solid #005fcc;
+      outline-offset: 2px;
+      border-color: #005fcc;
+    }
+
+    /* ── Error states ──
+       Colour is NOT the sole indicator: we also show a ✗ icon + text label.
+       Contrast ratio of #b00020 on #fff is 7.5:1 (WCAG AA ✓).
+    */
+    input[aria-invalid="true"] {
+      border-color: #b00020;
+    }
+    .field-error {
+      display: none;
+      margin-top: .375rem;
+      color: #b00020;
+      font-size: .875rem;
+      font-weight: 600;
+    }
+    /* Text "✗ Error:" prefix ensures colour is not the sole cue */
+    .field-error::before { content: "✗ "; }
+    .field-error[aria-live] { display: block; }
+
+    /* ── Alert banner (401 / 429) ── */
+    .alert {
+      display: none;
+      padding: .75rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1.25rem;
+      font-weight: 600;
+      border: 2px solid transparent;
+    }
+    .alert[role="alert"] { display: block; }
+    .alert--error {
+      background: #fff0f0;
+      border-color: #b00020;
+      color: #b00020;
+    }
+    .alert--warning {
+      background: #fff8e1;
+      border-color: #7a5c00;
+      color: #7a5c00;
+    }
+    /* Icon prefix so colour is not the sole cue */
+    .alert--error::before  { content: "⚠ "; }
+    .alert--warning::before { content: "⏱ "; }
+
+    /* ── Submit button ── */
+    button[type="submit"] {
+      width: 100%;
+      padding: .75rem;
+      background: #005fcc;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    button[type="submit"]:hover { background: #004aa3; }
+    button[type="submit"]:focus {
+      outline: 3px solid #005fcc;
+      outline-offset: 3px;
+      background: #004aa3;
+    }
+    button[type="submit"]:disabled {
+      background: #767676;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Sign In</h1>
+
+    <!--
+      WCAG 2.1 AA compliance notes:
+      1. Each <input> has a <label> with a matching for/id pair (SC 1.3.1, 4.1.2).
+      2. Inline error messages use aria-describedby to associate them with the
+         relevant input (SC 1.3.1).
+      3. Error states use text labels and icons — colour is not the sole means
+         of conveying failure (SC 1.4.1).
+      4. The form is fully operable by keyboard; focus order is logical (SC 2.1.1).
+      5. On 401, a single generic message is displayed — no field-level
+         differentiation (prevents user enumeration).
+      6. On 429, a distinct message is displayed.
+    -->
+
+    <!-- Generic credential error (401) — single message, no field-level hint -->
+    <div
+      id="alert-credentials"
+      class="alert alert--error"
+      role="alert"
+      aria-atomic="true"
+      hidden
+    >
+      Incorrect email or password. Please try again.
+    </div>
+
+    <!-- Rate-limit error (429) -->
+    <div
+      id="alert-ratelimit"
+      class="alert alert--warning"
+      role="alert"
+      aria-atomic="true"
+      hidden
+    >
+      Too many attempts — please try again later.
+    </div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="username"
+          required
+          aria-required="true"
+          aria-describedby="email-error"
+        />
+        <span
+          id="email-error"
+          class="field-error"
+          aria-live="polite"
+          role="status"
+        ></span>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          autocomplete="current-password"
+          required
+          aria-required="true"
+          aria-describedby="password-error"
+        />
+        <span
+          id="password-error"
+          class="field-error"
+          aria-live="polite"
+          role="status"
+        ></span>
+      </div>
+
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const form          = document.getElementById('login-form');
+      const emailInput    = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const emailError    = document.getElementById('email-error');
+      const passwordError = document.getElementById('password-error');
+      const alertCreds    = document.getElementById('alert-credentials');
+      const alertRate     = document.getElementById('alert-ratelimit');
+      const submitBtn     = form.querySelector('button[type="submit"]');
+
+      function clearAlerts() {
+        alertCreds.hidden = true;
+        alertCreds.removeAttribute('role');
+        alertRate.hidden  = true;
+        alertRate.removeAttribute('role');
+      }
+
+      function setFieldError(input, errorEl, message) {
+        input.setAttribute('aria-invalid', 'true');
+        errorEl.textContent = message;
+        errorEl.setAttribute('aria-live', 'polite');
+      }
+
+      function clearFieldError(input, errorEl) {
+        input.removeAttribute('aria-invalid');
+        errorEl.textContent = '';
+        errorEl.removeAttribute('aria-live');
+      }
+
+      function validateForm() {
+        let ok = true;
+        clearFieldError(emailInput, emailError);
+        clearFieldError(passwordInput, passwordError);
+
+        if (!emailInput.value.trim()) {
+          setFieldError(emailInput, emailError, 'Email address is required');
+          ok = false;
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) {
+          setFieldError(emailInput, emailError, 'Enter a valid email address');
+          ok = false;
+        }
+
+        if (!passwordInput.value) {
+          setFieldError(passwordInput, passwordError, 'Password is required');
+          ok = false;
+        }
+
+        return ok;
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        clearAlerts();
+
+        if (!validateForm()) {
+          // Focus the first invalid field
+          const firstInvalid = form.querySelector('[aria-invalid="true"]');
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in…';
+
+        try {
+          const res = await fetch('/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: emailInput.value.trim(),
+              password: passwordInput.value,
+            }),
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            // Store token (sessionStorage — not localStorage — for security)
+            sessionStorage.setItem('session_token', data.token);
+            sessionStorage.setItem('session_expires_at', data.expiresAt);
+            // Redirect to the game lobby
+            window.location.href = '/';
+          } else if (res.status === 401) {
+            // Single generic message — no field-level differentiation (prevents enumeration)
+            alertCreds.hidden = false;
+            alertCreds.setAttribute('role', 'alert');
+            alertCreds.focus();
+          } else if (res.status === 429) {
+            alertRate.hidden = false;
+            alertRate.setAttribute('role', 'alert');
+            alertRate.focus();
+          } else {
+            alertCreds.textContent = 'An unexpected error occurred. Please try again.';
+            alertCreds.hidden = false;
+            alertCreds.setAttribute('role', 'alert');
+          }
+        } catch (_err) {
+          alertCreds.textContent = 'Unable to connect. Please check your connection and try again.';
+          alertCreds.hidden = false;
+          alertCreds.setAttribute('role', 'alert');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign in';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
