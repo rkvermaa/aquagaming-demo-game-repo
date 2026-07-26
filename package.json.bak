@@ -1,0 +1,36 @@
+{
+  "name": "run-44bbc1da",
+  "version": "1.0.0",
+  "description": "this repo is meant to develop a demo game using sdlc agent",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest --testTimeout=60000 --forceExit",
+    "start": "node src/server.js"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": ["**/tests/**/*.test.js"]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rkvermaa/aquagaming-demo-game-repo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/rkvermaa/aquagaming-demo-game-repo/issues"
+  },
+  "homepage": "https://github.com/rkvermaa/aquagaming-demo-game-repo#readme",
+  "dependencies": {
+    "argon2": "^0.45.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "uuid": "^14.0.1"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2",
+    "supertest": "^7.2.2"
+  }
+}
