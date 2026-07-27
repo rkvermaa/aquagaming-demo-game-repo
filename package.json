@@ -1,0 +1,12 @@
+{
+  "name": "aquagaming-demo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present"
+  }
+}
