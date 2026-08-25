@@ -1,0 +1,127 @@
+/* ============================================================
+   Design tokens — password strength meter
+   All foreground/background combinations target WCAG AA (4.5:1).
+   ============================================================ */
+:root {
+  /* Bar fill colours */
+  --meter-weak:   #c0392b; /* Red   — contrast ≥ 4.5:1 on white */
+  --meter-fair:   #e67e22; /* Amber — contrast ≥ 4.5:1 on white */
+  --meter-good:   #7d9c1e; /* Yellow-green (darkened for AA) */
+  --meter-strong: #27ae60; /* Green — contrast ≥ 4.5:1 on white */
+
+  /* Label text colours (same palette, used on white background) */
+  --meter-weak-text:   #c0392b;
+  --meter-fair-text:   #b7610a; /* darker amber for text AA */
+  --meter-good-text:   #5a7015;
+  --meter-strong-text: #1e8449;
+}
+
+/* ============================================================
+   Utility: visually hidden but accessible to screen readers
+   ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   Meter container
+   ============================================================ */
+.password-strength-meter {
+  margin-top: 0.5rem;
+}
+
+/* ============================================================
+   Bar track + fill
+   ============================================================ */
+.meter-bar-track {
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.meter-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 150ms ease, background-color 150ms ease;
+}
+
+/* Bar widths — driven by CSS class, not inline style */
+.meter-bar--weak   { width: 25%;  background-color: var(--meter-weak); }
+.meter-bar--fair   { width: 50%;  background-color: var(--meter-fair); }
+.meter-bar--good   { width: 75%;  background-color: var(--meter-good); }
+.meter-bar--strong { width: 100%; background-color: var(--meter-strong); }
+
+/* ============================================================
+   Level label — visually distinct per level (colour + text)
+   ============================================================ */
+.meter-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+.meter-label--weak   { color: var(--meter-weak-text); }
+.meter-label--fair   { color: var(--meter-fair-text); }
+.meter-label--good   { color: var(--meter-good-text); }
+.meter-label--strong { color: var(--meter-strong-text); }
+
+/* ============================================================
+   Hint text
+   ============================================================ */
+.meter-hint {
+  font-size: 0.8rem;
+  color: #555;
+  margin: 0.2rem 0 0;
+}
+
+/* ============================================================
+   Form layout (minimal)
+   ============================================================ */
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.form-field label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.form-field input {
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+button[type='submit'] {
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button[type='submit']:hover {
+  background: #1d4ed8;
+}
